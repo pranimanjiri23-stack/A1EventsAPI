@@ -68,6 +68,38 @@ public class EventsController : ControllerBase
         }
     }
 
+    [HttpPost("upload-image")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> UploadImage(IFormFile file, IWebHostEnvironment env)
+    {
+        if (file == null || file.Length == 0)
+            return BadRequest(new { message = "No image file provided." });
+        const long maxFileBytes = 150 * 1024; // 150 KB
+        if (file.Length > maxFileBytes)
+        {
+            return BadRequest(new { message = "Image size must be 150 KB or smaller." });
+        }
+        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        if (!allowedExtensions.Contains(ext))
+            return BadRequest(new { message = "Only .jpg, .jpeg, .png, and .webp files are allowed." });
+
+        var webRoot = env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot");
+        var uploadFolder = Path.Combine(webRoot, "uploads", "events");
+        Directory.CreateDirectory(uploadFolder);
+
+        var uniqueFileName = $"{Guid.NewGuid():N}{ext}";
+        var filePath = Path.Combine(uploadFolder, uniqueFileName);
+
+        await using (var stream = new FileStream(filePath, FileMode.Create))
+        {
+            await file.CopyToAsync(stream);
+        }
+
+        var imageUrl = $"{Request.Scheme}://{Request.Host}/uploads/events/{uniqueFileName}";
+        return Ok(new { fileName = uniqueFileName, imageUrl });
+    }
+
     [HttpPut("{id:int}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(

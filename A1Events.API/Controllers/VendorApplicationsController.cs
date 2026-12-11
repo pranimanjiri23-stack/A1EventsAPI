@@ -94,7 +94,7 @@ public class VendorApplicationsController : ControllerBase
 
     // Admin gets applications for an event
     [HttpGet("event/{eventId:int}")]
-    [Authorize(Roles = "Admin")]
+  //  [Authorize(Roles = "Admin")]
     public async Task<IActionResult> GetByEvent(int eventId)
     {
         try

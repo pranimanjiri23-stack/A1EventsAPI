@@ -1,0 +1,1 @@
+import{Dt as ye,Q as eg,W as _,nt as g}from"./main-WMZICF3Y.js";function w(t){t||(t=g(ye));let i=new _(e=>{if(t.destroyed){e.next();return}return t.onDestroy(e.next.bind(e))});return e=>e.pipe(eg(i))}export{w as t};
